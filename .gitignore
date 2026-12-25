@@ -1,0 +1,46 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+secrets/
+**/jwt-secret
+*.jks
+*.keystore
+key.properties
+local.properties
+*.pem
+!*public*.pem
+credentials*
+*دخول*
+
+# Data / runtime
+data/
+backend/data/
+run/
+*.db
+*.sqlite
+*.sqlite3
+*.clinicbak
+backups/
+
+# Build output
+target/
+node_modules/
+dist/
+out/
+build/
+installer/Output/
+installer/package/
+*.exe
+*.jar
+*.class
+*.apk
+
+# Logs / reports / screenshots
+*.log
+*-result.txt
+*-done.txt
+*.exit
+.vscode/
+.idea/
+*.iml

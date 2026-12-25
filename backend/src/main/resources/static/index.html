@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicPro — عيادة</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ===== Auth view (login / first-run setup) ===== -->
+<div id="auth-view" class="auth-wrap hidden">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" class="icon icon-logo"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+      </div>
+      <div>
+        <h1 class="auth-title">ClinicPro — <span data-i18n="clinic">عيادة</span></h1>
+        <p class="auth-sub" data-i18n="tagline">برنامج الأطباء الخواص الموحد — EL GOLEA DEV</p>
+      </div>
+      <button id="lang-toggle-auth" class="btn btn-ghost btn-sm lang-toggle" type="button">FR</button>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form" class="auth-form">
+      <label class="field">
+        <span data-i18n="username">اسم المستخدم</span>
+        <input id="login-username" class="input" type="text" autocomplete="username" required dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="password">كلمة المرور</span>
+        <input id="login-password" class="input" type="password" autocomplete="current-password" required dir="ltr">
+      </label>
+      <p id="login-error" class="form-error hidden"></p>
+      <button class="btn btn-primary btn-block" type="submit" data-i18n="login">تسجيل الدخول</button>
+    </form>
+
+    <!-- First-run setup form -->
+    <form id="setup-form" class="auth-form hidden">
+      <p class="setup-note" data-i18n="setupNote">أول تشغيل: أنشئ حساب الطبيب المسؤول عن هذه العيادة.</p>
+      <label class="field">
+        <span data-i18n="fullName">الاسم الكامل</span>
+        <input id="setup-fullname" class="input" type="text" autocomplete="name" required>
+      </label>
+      <label class="field">
+        <span data-i18n="username">اسم المستخدم</span>
+        <input id="setup-username" class="input" type="text" autocomplete="username" required dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="password">كلمة المرور</span>
+        <input id="setup-password" class="input" type="password" autocomplete="new-password" required minlength="8" dir="ltr">
+      </label>
+      <p id="setup-error" class="form-error hidden"></p>
+      <button class="btn btn-primary btn-block" type="submit" data-i18n="createDoctor">إنشاء حساب الطبيب</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== App shell ===== -->
+<div id="app-view" class="hidden">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" class="icon icon-logo"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+      </div>
+      <div class="sidebar-brand">
+        <div class="brand-name">ClinicPro</div>
+        <div class="brand-sub" data-i18n="clinic">عيادة</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-nav="dashboard" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M3 3h8v18H3zM13 3h8v8h-8zM13 13h8v8h-8z"/></svg>
+        <span data-i18n="dashboard">لوحة القيادة</span>
+      </button>
+      <button class="nav-item" data-nav="patients" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span data-i18n="patients">المرضى</span>
+      </button>
+      <button class="nav-item" data-nav="visits" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+        <span data-i18n="visits">الأجندة وقاعة الانتظار</span>
+      </button>
+      <button class="nav-item" data-nav="drugs" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path fill-rule="evenodd" d="M9 2h6v2h1c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2h1V2zm2 7h2v3h3v2h-3v3h-2v-3H8v-2h3V9z"/></svg>
+        <span data-i18n="drugs">قائمة الأدوية</span>
+      </button>
+      <button class="nav-item" data-nav="cash" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+        <span data-i18n="cash">الصندوق</span>
+      </button>
+      <button class="nav-item" data-nav="reports" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zM16.2 13H19v6h-2.8zM2 21h20v2H2z"/></svg>
+        <span data-i18n="reports">التقارير</span>
+      </button>
+      <button class="nav-item doctor-only" data-nav="users" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span data-i18n="users">المستخدمون</span>
+      </button>
+      <button class="nav-item doctor-only" data-nav="accesslog" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z"/></svg>
+        <span data-i18n="accessLog">سجل الدخول</span>
+      </button>
+      <button class="nav-item doctor-only" data-nav="backups" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+        <span data-i18n="backups">النسخ الاحتياطي</span>
+      </button>
+      <button class="nav-item" data-nav="modules" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4v-.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 1 0 0-5z"/></svg>
+        <span data-i18n="modules">الوحدات</span>
+      </button>
+      <!-- Dental lab (Phase 2 D3 — shown only when the DENTAL module is enabled; the API enforces it) -->
+      <button class="nav-item hidden" id="nav-lab" data-nav="lab" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.69c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg>
+        <span data-i18n="lab">المخبر</span>
+      </button>
+      <!-- Message log (Phase 3 C3 — shown only when the BOOKING_COMMS module is enabled; the API enforces it) -->
+      <button class="nav-item hidden" id="nav-messages" data-nav="messages" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <span data-i18n="messages">الرسائل</span>
+      </button>
+      <!-- Specialty sheets (Phase 4 S1 — doctor-only, shown only when the SPECIALTIES module is enabled; the API enforces it) -->
+      <button class="nav-item doctor-only hidden" id="nav-sheets" data-nav="sheets" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+        <span data-i18n="specialtySheets">ورقات التخصصات</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">EL GOLEA DEV</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="page-title" class="page-title" data-i18n="dashboard">لوحة القيادة</h2>
+      <div class="topbar-actions">
+        <button id="lang-toggle-app" class="btn btn-ghost btn-sm lang-toggle" type="button">FR</button>
+        <div class="user-chip">
+          <span id="chip-name" class="chip-name"></span>
+          <span id="chip-role" class="chip-role"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z"/></svg>
+          <span data-i18n="logout">خروج</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view">
+        <div class="cards-grid">
+          <div class="card stat-card">
+            <div class="stat-label" data-i18n="currentUser">المستخدم الحالي</div>
+            <div id="stat-user" class="stat-value">—</div>
+            <div id="stat-role" class="stat-sub">—</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label" data-i18n="activeModules">الوحدات المفعّلة</div>
+            <div id="stat-modules" class="stat-value">—</div>
+            <div class="stat-sub" data-i18n="ofModules">من أصل 4 وحدات</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label" data-i18n="language">اللغة</div>
+            <div id="stat-lang" class="stat-value">—</div>
+            <div class="stat-sub" data-i18n="interfaceLang">لغة الواجهة</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" data-i18n="modulesStatus">حالة الوحدات</h3>
+          <div id="dashboard-modules" class="module-list"></div>
+        </div>
+      </section>
+
+      <!-- Patients -->
+      <section id="view-patients" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="patients">المرضى</h3>
+            <button id="add-patient-btn" class="btn btn-primary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="newPatient">مريض جديد</span>
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L23.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <input id="patient-search" class="input" type="text" data-i18n-placeholder="searchPatients" placeholder="بحث بالاسم، الهاتف أو رقم الملف…">
+            </div>
+            <button id="patient-search-btn" class="btn btn-ghost btn-sm" type="button" data-i18n="search">بحث</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="fileNo">رقم الملف</th>
+                <th data-i18n="fullName">الاسم الكامل</th>
+                <th data-i18n="birthDate">تاريخ الميلاد</th>
+                <th data-i18n="age">العمر</th>
+                <th data-i18n="phone">الهاتف</th>
+                <th data-i18n="coverage">التغطية</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="patients-body"></tbody>
+            </table>
+          </div>
+          <p id="patients-empty" class="card-note hidden" data-i18n="noPatients">لا يوجد مرضى.</p>
+        </div>
+      </section>
+
+      <!-- Patient detail -->
+      <section id="view-patient-detail" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <button id="patient-back-btn" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <span data-i18n="back">رجوع</span>
+            </button>
+            <h3 class="card-title" id="patient-detail-title">—</h3>
+            <div class="detail-actions">
+              <button id="patient-edit-btn" class="btn btn-ghost btn-sm" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                <span data-i18n="edit">تعديل</span>
+              </button>
+              <button id="patient-delete-btn" class="btn btn-danger-ghost btn-sm doctor-only-action" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                <span data-i18n="delete">حذف</span>
+              </button>
+            </div>
+          </div>
+          <h4 class="section-title" data-i18n="personalInfo">المعلومات الشخصية</h4>
+          <div id="patient-detail-personal" class="detail-grid"></div>
+          <h4 class="section-title" data-i18n="coverageInfo">التغطية الصحية</h4>
+          <div id="patient-detail-coverage" class="detail-grid"></div>
+          <h4 class="section-title" data-i18n="medicalBackground">السوابق والحساسيات</h4>
+          <div id="patient-detail-medical" class="detail-grid"></div>
+          <div id="patient-secret-block" class="hidden">
+            <h4 class="section-title secret-title" data-i18n="secretNotes">ملاحظات سرية (الطبيب فقط)</h4>
+            <div id="patient-detail-secret" class="detail-grid"></div>
+          </div>
+          <h4 class="section-title" data-i18n="balance">الرصيد</h4>
+          <div id="patient-balance" class="detail-grid"></div>
+          <div class="table-wrap cash-mini-table">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="receiptNo">رقم الوصل</th>
+                <th data-i18n="time">التاريخ</th>
+                <th data-i18n="amountDue">المستحق (دج)</th>
+                <th data-i18n="amountPaid">المقبوض (دج)</th>
+                <th data-i18n="balanceAfter">الرصيد بعده (دج)</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="patient-payments-body"></tbody>
+            </table>
+          </div>
+          <p id="patient-payments-empty" class="card-note hidden" data-i18n="noPayments">لا دفعات بعد.</p>
+          <h4 class="section-title" data-i18n="visitHistory">سجل الزيارات</h4>
+          <div id="patient-history" class="history-list"></div>
+          <p id="patient-history-empty" class="card-note hidden" data-i18n="noHistory">لا زيارات بعد.</p>
+          <h4 class="section-title" data-i18n="attachments">المرفقات</h4>
+          <div class="attach-upload">
+            <label class="btn btn-ghost btn-sm attach-upload-btn">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+              <span data-i18n="uploadFile">رفع ملف (PDF أو صورة، 10MB كحد أقصى)</span>
+              <input id="attach-file-input" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
+            </label>
+            <span id="attach-upload-msg" class="attach-msg"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="fileName">اسم الملف</th>
+                <th data-i18n="size">الحجم</th>
+                <th data-i18n="time">التاريخ</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="attachments-body"></tbody>
+            </table>
+          </div>
+          <p id="attachments-empty" class="card-note hidden" data-i18n="noAttachments">لا مرفقات.</p>
+          <div id="patient-rx-block" class="hidden">
+            <h4 class="section-title" data-i18n="previousPrescriptions">الوصفات السابقة</h4>
+            <div id="patient-prescriptions" class="history-list"></div>
+            <p id="patient-prescriptions-empty" class="card-note hidden" data-i18n="noPrescriptions">لا وصفات بعد.</p>
+          </div>
+          <!-- Dental chart (Phase 2 D1 — shown only when the DENTAL module is enabled; the API enforces it) -->
+          <div id="patient-dental-block" class="hidden">
+            <h4 class="section-title" data-i18n="dentalChart">مخطط الأسنان</h4>
+            <div class="dental-toolbar">
+              <span class="dental-toolbar-label" data-i18n="dentition">نوع الأسنان</span>
+              <button id="dental-dent-adult" class="btn btn-ghost btn-sm" type="button" data-i18n="dentitionAdult">بالغ</button>
+              <button id="dental-dent-child" class="btn btn-ghost btn-sm" type="button" data-i18n="dentitionChild">طفل</button>
+            </div>
+            <div id="dental-chart" class="dental-chart" dir="ltr"></div>
+            <div id="dental-legend" class="dental-legend"></div>
+            <div class="dental-editor">
+              <p id="dental-editor-hint" class="card-note" data-i18n="dentalSelectTooth">اختر سناً من المخطط لعرض حالته وتعديلها.</p>
+              <div id="dental-editor-form" class="hidden">
+                <div class="dental-editor-head">
+                  <span data-i18n="tooth">السن</span>
+                  <strong id="dental-tooth-no" dir="ltr">—</strong>
+                  <span id="dental-tooth-current" class="dental-current"></span>
+                </div>
+                <div class="dental-editor-fields">
+                  <label class="field">
+                    <span data-i18n="toothCondition">الحالة</span>
+                    <select id="dental-cond-select" class="input"></select>
+                  </label>
+                  <label class="field">
+                    <span data-i18n="toothNote">ملاحظة</span>
+                    <input id="dental-note-input" class="input" type="text" maxlength="255">
+                  </label>
+                </div>
+                <div class="dental-editor-actions">
+                  <button id="dental-save-btn" class="btn btn-primary btn-sm" type="button" data-i18n="save">حفظ</button>
+                  <button id="dental-clear-btn" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="clearTooth">مسح الحالة</button>
+                  <span id="dental-editor-msg" class="attach-msg"></span>
+                </div>
+              </div>
+            </div>
+            <h4 class="section-title" data-i18n="dentalHistory">سجل تغييرات الأسنان</h4>
+            <button id="dental-history-all" class="btn btn-ghost btn-sm hidden" type="button" data-i18n="dentalShowAll">عرض كل الأسنان</button>
+            <div id="dental-history" class="history-list"></div>
+            <p id="dental-history-empty" class="card-note hidden" data-i18n="noDentalHistory">لا تغييرات بعد.</p>
+          </div>
+          <!-- Treatment plans (Phase 2 D2 — shown only when the DENTAL module is enabled; doctor manages, reception reads; the API enforces both) -->
+          <div id="patient-plans-block" class="hidden">
+            <h4 class="section-title" data-i18n="treatmentPlans">خطط العلاج</h4>
+            <p id="plans-msg" class="form-error hidden"></p>
+            <div id="plans-list"></div>
+            <p id="plans-empty" class="card-note hidden" data-i18n="noPlans">لا خطط علاج بعد.</p>
+            <form id="plan-create-form" class="plan-create-form hidden">
+              <label class="field">
+                <span data-i18n="planTitle">عنوان الخطة</span>
+                <input id="plan-title-input" class="input" type="text" maxlength="255" required>
+              </label>
+              <label class="field">
+                <span data-i18n="planTooth">السنّ المعني (اختياري)</span>
+                <input id="plan-tooth-input" class="input" type="number" min="11" max="85" step="1" dir="ltr">
+              </label>
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="addPlan">إضافة خطة</button>
+              <span id="plan-create-msg" class="attach-msg"></span>
+            </form>
+          </div>
+          <!-- Patient lab works (Phase 2 D3 — shown only when the DENTAL module is enabled; the API enforces it) -->
+          <div id="patient-lab-block" class="hidden">
+            <h4 class="section-title" data-i18n="labWorks">أعمال المخبر</h4>
+            <p id="patient-lab-msg" class="form-error hidden"></p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr>
+                  <th data-i18n="labWorkDesc">العمل</th>
+                  <th data-i18n="tooth">السن</th>
+                  <th data-i18n="labName">المخبر</th>
+                  <th data-i18n="labSentDate">أُرسل</th>
+                  <th data-i18n="labExpectedDate">المتوقع</th>
+                  <th data-i18n="status">الحالة</th>
+                  <th data-i18n="actions">إجراءات</th>
+                </tr></thead>
+                <tbody id="patient-lab-body"></tbody>
+              </table>
+            </div>
+            <p id="patient-lab-empty" class="card-note hidden" data-i18n="noLabWorks">لا أعمال مخبر بعد.</p>
+            <form id="patient-lab-form" class="plan-create-form hidden">
+              <label class="field">
+                <span data-i18n="labName">المخبر</span>
+                <input id="pl-lab-name" class="input" type="text" maxlength="255" required>
+              </label>
+              <label class="field">
+                <span data-i18n="labWorkDesc">العمل</span>
+                <input id="pl-lab-desc" class="input" type="text" maxlength="255" required>
+              </label>
+              <label class="field">
+                <span data-i18n="planTooth">السنّ المعني (اختياري)</span>
+                <input id="pl-lab-tooth" class="input" type="number" min="11" max="85" step="1" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="labSentDate">أُرسل</span>
+                <input id="pl-lab-sent" class="input" type="date" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span data-i18n="labExpectedDate">المتوقع</span>
+                <input id="pl-lab-expected" class="input" type="date" dir="ltr">
+              </label>
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="addLabWork">تسجيل الإرسال</button>
+              <span id="patient-lab-form-msg" class="attach-msg"></span>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Consultation sheet (doctor only — the API enforces it) -->
+      <section id="view-consultation" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <button id="consult-back-btn" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <span data-i18n="back">رجوع</span>
+            </button>
+            <h3 class="card-title" data-i18n="consultSheet">ورقة الفحص</h3>
+            <span id="consult-saved" class="saved-indicator hidden"></span>
+            <button id="consult-print-btn" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+              <span data-i18n="printConsultation">طباعة الفحص</span>
+            </button>
+          </div>
+          <div class="consult-patient-head">
+            <div>
+              <div id="consult-patient-name" class="queue-name">—</div>
+              <div id="consult-patient-meta" class="queue-meta">—</div>
+              <div id="consult-visit-meta" class="queue-meta">—</div>
+            </div>
+          </div>
+          <div id="consult-allergies" class="allergy-strip hidden">
+            <svg viewBox="0 0 24 24" class="icon"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <span><strong data-i18n="allergies">الحساسيات</strong> : <span id="consult-allergies-text"></span></span>
+          </div>
+          <form id="consult-form">
+            <label class="field">
+              <span data-i18n="complaint">الشكوى</span>
+              <textarea id="cf-complaint" class="input textarea" rows="2"></textarea>
+            </label>
+            <label class="field">
+              <span data-i18n="clinicalExam">الفحص السريري</span>
+              <textarea id="cf-examination" class="input textarea" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span data-i18n="diagnosis">التشخيص</span>
+              <textarea id="cf-diagnosis" class="input textarea" rows="2"></textarea>
+            </label>
+            <label class="field">
+              <span data-i18n="treatmentPlan">الخطة / التوجيهات</span>
+              <textarea id="cf-plan" class="input textarea" rows="2"></textarea>
+            </label>
+            <h4 class="section-title" data-i18n="vitals">العلامات الحيوية</h4>
+            <div class="vitals-grid">
+              <label class="field">
+                <span data-i18n="temperature">الحرارة</span>
+                <input id="cf-temperature" class="input" type="text" maxlength="32" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="bloodPressure">الضغط</span>
+                <input id="cf-bloodpressure" class="input" type="text" maxlength="32" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="pulse">النبض</span>
+                <input id="cf-pulse" class="input" type="text" maxlength="32" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="weight">الوزن</span>
+                <input id="cf-weight" class="input" type="text" maxlength="32" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="height">الطول</span>
+                <input id="cf-height" class="input" type="text" maxlength="32" dir="ltr">
+              </label>
+            </div>
+            <p id="consult-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm2 16H5V5h11.17L19 7.83V19zm-7-7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                <span data-i18n="saveSheet">حفظ ورقة الفحص</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Prescription builder (Item 5, doctor only — the API enforces it) -->
+          <h4 class="section-title" data-i18n="prescription">الوصفة</h4>
+          <div id="rx-rows"></div>
+          <div class="modal-actions">
+            <button id="rx-add-row" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="addItem">إضافة دواء</span>
+            </button>
+            <button id="rx-save" class="btn btn-primary btn-sm" type="button">
+              <span data-i18n="savePrescription">حفظ الوصفة</span>
+            </button>
+            <span id="rx-saved" class="saved-indicator hidden"></span>
+          </div>
+          <p id="rx-error" class="form-error hidden"></p>
+          <div id="rx-list"></div>
+
+          <!-- Specialty sheets (Phase 4, Item S2 — doctor only, SPECIALTIES-gated; the API enforces both) -->
+          <div id="consult-sheets-section" class="hidden">
+            <h4 class="section-title" data-i18n="specialtySheets">ورقات التخصصات</h4>
+            <div id="consult-sheets-list"></div>
+            <div class="sheet-add-row">
+              <label class="field sheet-picker-field">
+                <span data-i18n="chooseSheet">اختر ورقة…</span>
+                <select id="consult-sheet-picker" class="input"></select>
+              </label>
+              <button id="consult-sheet-add-btn" class="btn btn-ghost btn-sm" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                <span data-i18n="fillSheetBtn">تعبئة ورقة</span>
+              </button>
+            </div>
+            <p id="consult-sheets-note" class="card-note hidden"></p>
+            <div id="consult-sheet-form-card" class="sheet-form-card hidden">
+              <h5 id="consult-sheet-form-title" class="sheet-form-title"></h5>
+              <div id="consult-sheet-form-fields"></div>
+              <p id="consult-sheet-form-error" class="form-error hidden"></p>
+              <div class="modal-actions">
+                <button id="consult-sheet-form-save" class="btn btn-primary btn-sm" type="button">
+                  <span data-i18n="save">حفظ</span>
+                </button>
+                <button id="consult-sheet-form-cancel" class="btn btn-ghost btn-sm" type="button">
+                  <span data-i18n="cancel">إلغاء</span>
+                </button>
+              </div>
+            </div>
+            <p id="consult-sheets-saved" class="saved-indicator hidden"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Agenda + waiting room: ONE flow -->
+      <section id="view-visits" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="visits">الأجندة وقاعة الانتظار</h3>
+            <div class="detail-actions">
+              <button id="book-appt-btn" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                <span data-i18n="bookAppointment">حجز موعد</span>
+              </button>
+              <button id="walkin-btn" class="btn btn-ghost btn-sm" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+                <span data-i18n="walkIn">وصول بدون موعد</span>
+              </button>
+              <!-- Delay notice (Phase 3 C3 — module-gated; doctor + reception; the API enforces it) -->
+              <button id="delay-notify-btn" class="btn btn-ghost btn-sm hidden" type="button">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/></svg>
+                <span data-i18n="delayNotify">إشعار تأخير</span>
+              </button>
+            </div>
+          </div>
+          <p id="visits-msg" class="card-note hidden"></p>
+
+          <div class="date-bar">
+            <button id="visits-prev-day" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <span data-i18n="prevDay">اليوم السابق</span>
+            </button>
+            <input id="visits-date" class="input date-input" type="date" dir="ltr">
+            <button id="visits-next-day" class="btn btn-ghost btn-sm" type="button">
+              <span data-i18n="nextDay">اليوم التالي</span>
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
+            </button>
+            <button id="visits-today" class="btn btn-ghost btn-sm" type="button" data-i18n="today">اليوم</button>
+            <button id="visits-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+
+          <h4 class="section-title" data-i18n="waitingRoomNow">قاعة الانتظار الآن</h4>
+          <div id="queue-now" class="queue-list"></div>
+          <p id="queue-now-empty" class="card-note hidden" data-i18n="queueEmpty">قاعة الانتظار فارغة.</p>
+
+          <h4 class="section-title" data-i18n="todayAppointments">مواعيد اليوم</h4>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="appointmentTime">وقت الموعد</th>
+                <th data-i18n="fileNo">رقم الملف</th>
+                <th data-i18n="fullName">الاسم الكامل</th>
+                <th data-i18n="phone">الهاتف</th>
+                <th data-i18n="reason">السبب</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="booked-body"></tbody>
+            </table>
+          </div>
+          <p id="booked-empty" class="card-note hidden" data-i18n="noAppointments">لا مواعيد في هذا اليوم.</p>
+
+          <h4 class="section-title" data-i18n="finishedToday">المنتهية</h4>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="queueNo">رقم الطابور</th>
+                <th data-i18n="fileNo">رقم الملف</th>
+                <th data-i18n="fullName">الاسم الكامل</th>
+                <th data-i18n="phone">الهاتف</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="finished-body"></tbody>
+            </table>
+          </div>
+          <p id="finished-empty" class="card-note hidden" data-i18n="noFinished">لا زيارات منتهية بعد.</p>
+        </div>
+      </section>
+
+      <!-- Drug catalog (Item 5) -->
+      <section id="view-drugs" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="drugs">قائمة الأدوية</h3>
+            <button id="add-drug-btn" class="btn btn-primary btn-sm doctor-only-action" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="addDrug">إضافة دواء</span>
+            </button>
+          </div>
+          <p class="card-note" data-i18n="drugsNote">القائمة الوطنية يديرها الطبيب: إضافة وتعديل وتعطيل — التعطيل لا يحذف الدواء من الوصفات القديمة.</p>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L23.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <input id="drug-search" class="input" type="text" data-i18n-placeholder="searchDrugs" placeholder="بحث بالاسم العلمي (DCI) أو التجاري…">
+            </div>
+            <button id="drug-search-btn" class="btn btn-ghost btn-sm" type="button" data-i18n="search">بحث</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th>DCI</th>
+                <th data-i18n="brandName">الاسم التجاري</th>
+                <th data-i18n="drugForm">الشكل</th>
+                <th data-i18n="drugDosage">التركيز</th>
+                <th data-i18n="defaultInstructions">تعليمات افتراضية</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="drugs-body"></tbody>
+            </table>
+          </div>
+          <p id="drugs-empty" class="card-note hidden" data-i18n="noDrugs">القائمة فارغة.</p>
+        </div>
+      </section>
+
+      <!-- Cash register (Item 6) -->
+      <section id="view-cash" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="cash">الصندوق</h3>
+            <button id="add-payment-btn" class="btn btn-primary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="newPayment">دفع جديد</span>
+            </button>
+          </div>
+
+          <div class="date-bar">
+            <button id="cash-prev-day" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <span data-i18n="prevDay">اليوم السابق</span>
+            </button>
+            <input id="cash-date" class="input date-input" type="date" dir="ltr">
+            <button id="cash-next-day" class="btn btn-ghost btn-sm" type="button">
+              <span data-i18n="nextDay">اليوم التالي</span>
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
+            </button>
+            <button id="cash-today" class="btn btn-ghost btn-sm" type="button" data-i18n="today">اليوم</button>
+            <button id="cash-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+
+          <div class="cards-grid">
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="receiptsCount">عدد الإيصالات</div>
+              <div id="cash-stat-count" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="totalDue">مجموع المستحق (دج)</div>
+              <div id="cash-stat-due" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="totalPaid">مجموع المقبوض (دج)</div>
+              <div id="cash-stat-paid" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="closingStatus">حالة الإغلاق</div>
+              <div id="cash-stat-closed" class="stat-value">—</div>
+              <div id="cash-stat-closed-sub" class="stat-sub"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="receiptNo">رقم الوصل</th>
+                <th data-i18n="patient">المريض</th>
+                <th data-i18n="visitDate">تاريخ الزيارة</th>
+                <th data-i18n="amountDue">المستحق (دج)</th>
+                <th data-i18n="amountPaid">المقبوض (دج)</th>
+                <th data-i18n="receivedBy">استلمها</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="cash-body"></tbody>
+            </table>
+          </div>
+          <p id="cash-empty" class="card-note hidden" data-i18n="noPayments">لا دفعات بعد.</p>
+        </div>
+
+        <!-- Daily closing (doctor only — the API enforces it) -->
+        <div class="card doctor-only-action" id="cash-close-card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="closeDay">إغلاق اليوم</h3>
+            <span id="cash-close-done" class="saved-indicator hidden"></span>
+          </div>
+          <p class="card-note" data-i18n="closeDayNote">عدّ النقد الموجود في الصندوق وأدخل مجموعه: يُقبل الإغلاق فقط إذا طابق مجموع إيصالات اليوم تماماً، وأي فرق يرفضه النظام ويعرضه.</p>
+          <form id="cash-close-form">
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="countedCash">النقد المعدود (دج)</span>
+                <input id="cash-counted" class="input" type="number" min="0" step="1" required dir="ltr">
+              </label>
+            </div>
+            <p id="cash-close-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button id="cash-close-btn" class="btn btn-primary" type="submit" data-i18n="closeTheDay">إغلاق اليوم</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dental lab works board (Phase 2 D3 — follow-up across patients; nav item appears only when the DENTAL module is enabled; the API enforces everything) -->
+      <section id="view-lab" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="labWorks">أعمال المخبر</h3>
+            <button id="lab-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <div id="lab-summary" class="lab-summary"></div>
+          <div id="lab-filters" class="lab-filters">
+            <button class="btn btn-ghost btn-sm lab-filter-btn" type="button" data-lab-filter="ALL" data-i18n="labFilterAll">الكل</button>
+            <button class="btn btn-ghost btn-sm lab-filter-btn" type="button" data-lab-filter="SENT" data-i18n="labFilterSent">عند المخبر</button>
+            <button class="btn btn-ghost btn-sm lab-filter-btn" type="button" data-lab-filter="OVERDUE" data-i18n="labFilterOverdue">متأخرة</button>
+            <button class="btn btn-ghost btn-sm lab-filter-btn" type="button" data-lab-filter="RECEIVED" data-i18n="labFilterReceived">المستلمة</button>
+          </div>
+          <p id="lab-msg" class="form-error hidden"></p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="patient">المريض</th>
+                <th data-i18n="labWorkDesc">العمل</th>
+                <th data-i18n="tooth">السن</th>
+                <th data-i18n="labName">المخبر</th>
+                <th data-i18n="labSentDate">أُرسل</th>
+                <th data-i18n="labExpectedDate">المتوقع</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="lab-body"></tbody>
+            </table>
+          </div>
+          <p id="lab-empty" class="card-note hidden" data-i18n="noLabWorks">لا أعمال مخبر بعد.</p>
+        </div>
+
+        <!-- Register a send (doctor + reception — the API enforces it) -->
+        <div class="card" id="lab-create-card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="newLabWork">عمل مخبر جديد</h3>
+          </div>
+          <form id="lab-create-form">
+            <div class="form-grid">
+              <label class="field form-grid-full">
+                <span data-i18n="patient">المريض</span>
+                <input id="lab-patient-search" class="input" type="text" data-i18n-placeholder="searchPatients" placeholder="بحث بالاسم، الهاتف أو رقم الملف…" autocomplete="off">
+                <div id="lab-picker" class="picker-results hidden"></div>
+                <div id="lab-patient-chosen" class="picker-chosen hidden"></div>
+              </label>
+              <label class="field">
+                <span data-i18n="labName">المخبر</span>
+                <input id="lab-name-input" class="input" type="text" maxlength="255" required>
+              </label>
+              <label class="field">
+                <span data-i18n="labWorkDesc">العمل</span>
+                <input id="lab-desc-input" class="input" type="text" maxlength="255" required>
+              </label>
+              <label class="field">
+                <span data-i18n="planTooth">السنّ المعني (اختياري)</span>
+                <input id="lab-tooth-input" class="input" type="number" min="11" max="85" step="1" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="labNotes">ملاحظات</span>
+                <input id="lab-notes-input" class="input" type="text" maxlength="1000">
+              </label>
+              <label class="field">
+                <span data-i18n="labSentDate">أُرسل</span>
+                <input id="lab-sent-input" class="input" type="date" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span data-i18n="labExpectedDate">المتوقع</span>
+                <input id="lab-expected-input" class="input" type="date" dir="ltr">
+              </label>
+            </div>
+            <p id="lab-create-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="addLabWork">تسجيل الإرسال</button>
+              <span id="lab-create-msg" class="attach-msg"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Message log (Phase 3, Item C3: every send attempt, filters + resend of FAILED rows) -->
+      <section id="view-messages" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="messages">الرسائل</h3>
+            <button id="messages-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <div class="lab-filters">
+            <label class="field">
+              <span data-i18n="status">الحالة</span>
+              <select id="messages-filter-status" class="input">
+                <option value="" data-i18n="msgAll">الكل</option>
+                <option value="SENT" data-i18n="msgStatusSENT">أُرسلت</option>
+                <option value="FAILED" data-i18n="msgStatusFAILED">فشلت</option>
+                <option value="QUEUED" data-i18n="msgStatusQUEUED">في الانتظار</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="msgChannel">القناة</span>
+              <select id="messages-filter-channel" class="input">
+                <option value="" data-i18n="msgAll">الكل</option>
+                <option value="WHATSAPP" data-i18n="channelWhatsApp">واتساب</option>
+                <option value="SMS" data-i18n="channelSms">SMS</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="msgKind">النوع</span>
+              <select id="messages-filter-kind" class="input">
+                <option value="" data-i18n="msgAll">الكل</option>
+                <option value="CONFIRMATION" data-i18n="msgKindCONFIRMATION">تأكيد</option>
+                <option value="REMINDER" data-i18n="msgKindREMINDER">تذكير</option>
+                <option value="DELAY" data-i18n="msgKindDELAY">تأخير</option>
+                <option value="TEST" data-i18n="msgKindTEST">تجريبية</option>
+                <option value="MANUAL" data-i18n="msgKindMANUAL">يدوية</option>
+              </select>
+            </label>
+          </div>
+          <p id="messages-msg" class="form-error hidden"></p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="msgTime">الوقت</th>
+                <th data-i18n="patient">المريض</th>
+                <th data-i18n="phone">الهاتف</th>
+                <th data-i18n="msgChannel">القناة</th>
+                <th data-i18n="msgKind">النوع</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="msgDetail">التفاصيل</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="messages-body"></tbody>
+            </table>
+          </div>
+          <p id="messages-empty" class="card-note hidden" data-i18n="noMessages">لا رسائل بعد.</p>
+        </div>
+      </section>
+
+      <!-- Specialty sheets manager (Phase 4 S1 — definitions + the doctor's field editor; doctor-only and SPECIALTIES-gated, the API enforces both) -->
+      <section id="view-sheets" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="specialtySheets">ورقات التخصصات</h3>
+            <button id="sheets-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <p id="sheets-msg" class="form-error hidden"></p>
+          <div id="sheets-list"></div>
+          <p class="card-note" data-i18n="selectSheetHint">اختر ورقة لتعديل حقولها.</p>
+          <form id="sheet-create-form">
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="sheetNameAr">الاسم بالعربية</span>
+                <input id="sheet-new-name-ar" class="input" type="text" maxlength="128" required>
+              </label>
+              <label class="field">
+                <span data-i18n="sheetNameFr">الاسم بالفرنسية</span>
+                <input id="sheet-new-name-fr" class="input" type="text" maxlength="128" dir="ltr" required>
+              </label>
+            </div>
+            <p id="sheet-create-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="createSheet">إنشاء ورقة جديدة</button>
+              <span id="sheet-create-msg" class="attach-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card hidden" id="sheet-editor-card">
+          <div class="card-head">
+            <h3 class="card-title" id="sheet-editor-title"></h3>
+            <span id="sheet-editor-code" class="badge badge-off"></span>
+          </div>
+          <form id="sheet-edit-form">
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="sheetNameAr">الاسم بالعربية</span>
+                <input id="sheet-edit-name-ar" class="input" type="text" maxlength="128" required>
+              </label>
+              <label class="field">
+                <span data-i18n="sheetNameFr">الاسم بالفرنسية</span>
+                <input id="sheet-edit-name-fr" class="input" type="text" maxlength="128" dir="ltr" required>
+              </label>
+              <label class="field check-field">
+                <input id="sheet-edit-active" type="checkbox">
+                <span data-i18n="sheetActive">مفعّلة</span>
+              </label>
+            </div>
+            <p id="sheet-edit-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+              <button class="btn btn-danger-ghost hidden" id="sheet-delete-btn" type="button" data-i18n="deleteSheet">حذف الورقة</button>
+              <span id="sheet-edit-msg" class="attach-msg"></span>
+            </div>
+          </form>
+
+          <h4 class="section-subtitle" data-i18n="sheetFields">حقول الورقة</h4>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="fieldKey">مفتاح الحقل</th>
+                <th data-i18n="fieldLabelAr">التسمية بالعربية</th>
+                <th data-i18n="fieldLabelFr">التسمية بالفرنسية</th>
+                <th data-i18n="fieldType">النوع</th>
+                <th data-i18n="fieldOptions">الخيارات</th>
+                <th data-i18n="fieldUnit">الوحدة</th>
+                <th data-i18n="fieldRequired">إلزامي</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="sheet-fields-body"></tbody>
+            </table>
+          </div>
+          <p id="sheet-fields-empty" class="card-note hidden" data-i18n="noFields">لا حقول بعد.</p>
+
+          <h4 class="section-subtitle" id="field-form-title" data-i18n="addField">إضافة حقل</h4>
+          <form id="field-form">
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="fieldKey">مفتاح الحقل</span>
+                <input id="field-key-input" class="input" type="text" maxlength="64" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span data-i18n="fieldType">النوع</span>
+                <select id="field-type-input" class="input"></select>
+              </label>
+              <label class="field">
+                <span data-i18n="fieldLabelAr">التسمية بالعربية</span>
+                <input id="field-label-ar-input" class="input" type="text" maxlength="128" required>
+              </label>
+              <label class="field">
+                <span data-i18n="fieldLabelFr">التسمية بالفرنسية</span>
+                <input id="field-label-fr-input" class="input" type="text" maxlength="128" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span data-i18n="fieldUnit">الوحدة</span>
+                <input id="field-unit-input" class="input" type="text" maxlength="16" dir="ltr">
+              </label>
+              <label class="field check-field">
+                <input id="field-required-input" type="checkbox">
+                <span data-i18n="fieldRequired">إلزامي</span>
+              </label>
+            </div>
+            <div id="field-options-editor" class="hidden">
+              <span class="field-options-label" data-i18n="fieldOptions">الخيارات</span>
+              <div id="field-options-rows"></div>
+              <button class="btn btn-ghost btn-sm" id="field-option-add" type="button" data-i18n="addOption">إضافة خيار</button>
+            </div>
+            <p id="field-form-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" id="field-submit-btn" type="submit" data-i18n="addField">إضافة حقل</button>
+              <button class="btn btn-ghost hidden" id="field-cancel-edit" type="button" data-i18n="cancel">إلغاء</button>
+              <span id="field-form-msg" class="attach-msg"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Reports (Item 7: day/month activity, income, no-show rate) -->
+      <section id="view-reports" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="reports">التقارير</h3>
+          </div>
+
+          <div class="date-bar">
+            <div class="radio-row">
+              <label class="radio-chip">
+                <input type="radio" name="rep-mode" id="rep-mode-day" checked>
+                <span data-i18n="reportDay">يوم</span>
+              </label>
+              <label class="radio-chip">
+                <input type="radio" name="rep-mode" id="rep-mode-month">
+                <span data-i18n="reportMonth">شهر</span>
+              </label>
+            </div>
+            <button id="rep-prev" class="btn btn-ghost btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <span data-i18n="prevPeriod">السابق</span>
+            </button>
+            <input id="rep-date" class="input date-input" type="date" dir="ltr">
+            <input id="rep-month" class="input date-input hidden" type="month" dir="ltr">
+            <button id="rep-next" class="btn btn-ghost btn-sm" type="button">
+              <span data-i18n="nextPeriod">التالي</span>
+              <svg viewBox="0 0 24 24" class="icon icon-flip-rtl"><path d="M4 11h12.17l-5.59 5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
+            </button>
+            <button id="rep-today" class="btn btn-ghost btn-sm" type="button" data-i18n="currentPeriod">الفترة الحالية</button>
+            <button id="rep-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+
+          <div class="cards-grid">
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="repVisits">زيارات الفترة</div>
+              <div id="rep-stat-visits" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="statusDone">منتهٍ</div>
+              <div id="rep-stat-done" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="statusNoShow">غائب</div>
+              <div id="rep-stat-noshow" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="noShowRate">نسبة الغياب</div>
+              <div class="stat-value"><span class="num" id="rep-stat-rate">—</span></div>
+              <div id="rep-stat-rate-sub" class="stat-sub"></div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="repNewPatients">مرضى جدد</div>
+              <div id="rep-stat-newpatients" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="repConsultations">فحوصات</div>
+              <div id="rep-stat-consultations" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="repPrescriptions">وصفات</div>
+              <div id="rep-stat-prescriptions" class="stat-value">—</div>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="totalDue">مجموع المستحق (دج)</div>
+              <div id="rep-stat-due" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="totalPaid">مجموع المقبوض (دج)</div>
+              <div id="rep-stat-paid" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="outstandingNow">الرصيد المستحق الحالي (كل الفترات)</div>
+              <div id="rep-stat-outstanding" class="stat-value">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="statusBreakdown">توزيع الحالات</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="repCount">العدد</th>
+              </tr></thead>
+              <tbody id="rep-status-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" id="rep-days-card">
+          <h3 class="card-title" data-i18n="daysBreakdown">تفصيل أيام الشهر</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="repDate">التاريخ</th>
+                <th data-i18n="repVisits">زيارات الفترة</th>
+                <th data-i18n="statusDone">منتهٍ</th>
+                <th data-i18n="statusNoShow">غائب</th>
+                <th data-i18n="totalPaid">مجموع المقبوض (دج)</th>
+              </tr></thead>
+              <tbody id="rep-days-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users (doctor) -->
+      <section id="view-users" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="users">المستخدمون</h3>
+            <button id="add-user-btn" class="btn btn-primary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="addUser">إضافة مستخدم</span>
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="fullName">الاسم الكامل</th>
+                <th data-i18n="username">اسم المستخدم</th>
+                <th data-i18n="role">الدور</th>
+                <th data-i18n="language">اللغة</th>
+                <th data-i18n="status">الحالة</th>
+                <th data-i18n="medicalAccess">إذن الاطلاع الطبي</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Clinic settings (Item 5): the identity printed on prescriptions/receipts -->
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="clinicSettings">إعدادات العيادة</h3>
+            <span id="settings-saved" class="saved-indicator hidden"></span>
+          </div>
+          <form id="settings-form">
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="clinicName">اسم العيادة</span>
+                <input id="set-clinic-name" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field">
+                <span data-i18n="doctorName">اسم الطبيب</span>
+                <input id="set-doctor-name" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field">
+                <span data-i18n="specialty">التخصص</span>
+                <input id="set-specialty" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field">
+                <span data-i18n="phone">الهاتف</span>
+                <input id="set-phone" class="input" type="text" maxlength="512" dir="ltr">
+              </label>
+              <label class="field form-grid-full">
+                <span data-i18n="address">العنوان</span>
+                <input id="set-address" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field">
+                <span data-i18n="defaultFee">رسم الفحص الافتراضي (دج)</span>
+                <input id="set-fee" class="input" type="text" maxlength="512" dir="ltr">
+              </label>
+              <label class="field">
+                <span data-i18n="prescriptionHeader">رأس الوصفة</span>
+                <input id="set-header" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field form-grid-full">
+                <span data-i18n="prescriptionFooter">تذييل الوصفة</span>
+                <input id="set-footer" class="input" type="text" maxlength="512">
+              </label>
+              <label class="field">
+                <span data-i18n="clinicHours">أوقات العمل</span>
+                <input id="set-hours" class="input" type="text" maxlength="512">
+              </label>
+              <div class="field">
+                <span data-i18n="prescriptionTemplate">قالب طباعة الوصفة</span>
+                <div class="radio-row">
+                  <label class="radio-chip">
+                    <input type="radio" name="set-template" value="CLASSIC">
+                    <span data-i18n="templateClassic">عادية</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="set-template" value="LUXE">
+                    <span data-i18n="templateLuxe">فاخرة</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <p id="settings-error" class="form-error hidden"></p>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+            </div>
+          </form>
+
+          <!-- Clinic logo (Item 5b): an image uploaded by this clinic, printed on the luxury template -->
+          <div class="logo-block">
+            <div class="field">
+              <span data-i18n="clinicLogo">شعار العيادة</span>
+              <div class="logo-row">
+                <img id="set-logo-preview" class="logo-preview hidden" alt="">
+                <span id="set-logo-none" class="logo-none" data-i18n="logoNone">لا يوجد شعار مرفوع</span>
+              </div>
+              <p class="field-note" data-i18n="logoNote">صورة PNG أو JPG حتى 2MB — تظهر في ترويسة قالب الوصفة الفاخر.</p>
+              <div class="logo-actions">
+                <label class="btn btn-ghost" for="set-logo-file" data-i18n="uploadLogo">رفع شعار</label>
+                <input id="set-logo-file" type="file" accept="image/png,image/jpeg" class="hidden">
+                <button class="btn btn-ghost hidden" type="button" id="set-logo-remove" data-i18n="removeLogo">إزالة الشعار</button>
+              </div>
+              <p id="logo-error" class="form-error hidden"></p>
+            </div>
+          </div>
+
+          <!-- Public booking link (Phase 3, Item C1): shown only while the
+               BOOKING_COMMS module is enabled; the API enforces doctor-only. -->
+          <div class="logo-block hidden" id="booking-link-block">
+            <div class="field">
+              <span data-i18n="bookingLink">رابط الحجز العمومي</span>
+              <div class="logo-row">
+                <input id="booking-link-url" class="input ltr" type="text" readonly>
+                <span id="booking-link-none" class="logo-none hidden" data-i18n="noBookingLinkYet">لا يوجد رابط بعد — جدّده لإنشاء واحد</span>
+              </div>
+              <p class="field-note" data-i18n="bookingLinkNote">شارك هذا الرابط مع مرضاك ليحجزوا مواعيدهم بأنفسهم. تجديد الرابط يُبطل الرابط القديم فوراً.</p>
+              <div class="logo-actions">
+                <button class="btn btn-ghost" type="button" id="booking-link-copy" data-i18n="copyLink">نسخ الرابط</button>
+                <button class="btn btn-ghost" type="button" id="booking-link-regen" data-i18n="regenerateLink">تجديد الرابط</button>
+              </div>
+              <p id="booking-link-msg" class="field-note hidden"></p>
+            </div>
+          </div>
+
+          <!-- Messaging settings (Phase 3, Item C2): shown only while the
+               BOOKING_COMMS module is enabled; the API enforces doctor-only
+               and returns the secrets masked ({set, last4}) — never values. -->
+          <div class="logo-block hidden" id="comms-block">
+            <div class="field">
+              <span data-i18n="commsSettings">التواصل والرسائل</span>
+              <p class="field-note" data-i18n="commsNote">تُرسل الرسائل من الخادم فقط. الرموز والمفاتيح لا تظهر أبداً بعد حفظها — يُعرض فقط أنها محفوظة مع آخر 4 أرقام.</p>
+            </div>
+            <form id="comms-form">
+              <div class="form-grid">
+                <label class="field">
+                  <span data-i18n="waEnabled">تفعيل واتساب</span>
+                  <input id="comms-wa-enabled" type="checkbox">
+                </label>
+                <label class="field">
+                  <span data-i18n="waPhoneNumberId">معرّف رقم الهاتف</span>
+                  <input id="comms-wa-phone-id" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+                <div class="field">
+                  <span data-i18n="waAccessToken">رمز الوصول</span>
+                  <div class="logo-row">
+                    <input id="comms-wa-token" class="input" type="password" maxlength="512" dir="ltr" autocomplete="off">
+                    <button class="btn btn-ghost hidden" type="button" id="comms-wa-token-clear" data-i18n="clearSecret">مسح المحفوظ</button>
+                  </div>
+                </div>
+                <label class="field">
+                  <span data-i18n="waTplConfirmation">قالب التأكيد</span>
+                  <input id="comms-tpl-confirmation" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-i18n="waTplReminder">قالب التذكير</span>
+                  <input id="comms-tpl-reminder" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-i18n="waTplDelay">قالب التأخير</span>
+                  <input id="comms-tpl-delay" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-i18n="waTplLang">لغة القوالب</span>
+                  <input id="comms-tpl-lang" class="input" type="text" maxlength="16" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-i18n="smsEnabled">تفعيل SMS</span>
+                  <input id="comms-sms-enabled" type="checkbox">
+                </label>
+                <label class="field">
+                  <span data-i18n="smsApiUrl">رابط واجهة SMS</span>
+                  <input id="comms-sms-url" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+                <div class="field">
+                  <span data-i18n="smsApiKey">مفتاح واجهة SMS</span>
+                  <div class="logo-row">
+                    <input id="comms-sms-key" class="input" type="password" maxlength="512" dir="ltr" autocomplete="off">
+                    <button class="btn btn-ghost hidden" type="button" id="comms-sms-key-clear" data-i18n="clearSecret">مسح المحفوظ</button>
+                  </div>
+                </div>
+                <label class="field">
+                  <span data-i18n="smsSenderId">اسم مرسل SMS</span>
+                  <input id="comms-sms-sender" class="input" type="text" maxlength="512" dir="ltr">
+                </label>
+              </div>
+              <p id="comms-error" class="form-error hidden"></p>
+              <div class="modal-actions">
+                <span id="comms-saved" class="saved-indicator hidden"></span>
+                <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+              </div>
+            </form>
+            <div class="field">
+              <span data-i18n="testSendTitle">إرسال تجريبي</span>
+              <div class="logo-row">
+                <select id="comms-test-channel" class="input">
+                  <option value="WHATSAPP" data-i18n="channelWhatsApp">واتساب</option>
+                  <option value="SMS" data-i18n="channelSms">SMS</option>
+                </select>
+                <input id="comms-test-phone" class="input" type="text" dir="ltr" data-i18n-placeholder="testPhone" placeholder="رقم هاتف التجربة">
+                <button class="btn btn-ghost" type="button" id="comms-test-send" data-i18n="sendTest">إرسال تجريبي</button>
+              </div>
+              <p id="comms-test-result" class="field-note hidden"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Access log (doctor) -->
+      <section id="view-accesslog" class="view hidden">
+        <div class="card">
+          <h3 class="card-title" data-i18n="accessLog">سجل الدخول</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="time">الوقت</th>
+                <th data-i18n="username">اسم المستخدم</th>
+                <th data-i18n="action">الإجراء</th>
+                <th data-i18n="target">الهدف</th>
+                <th>IP</th>
+                <th data-i18n="result">النتيجة</th>
+              </tr></thead>
+              <tbody id="accesslog-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backups (Item 8, doctor only — the API enforces it) -->
+      <section id="view-backups" class="view hidden">
+        <div id="backup-pending-banner" class="backup-pending hidden">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+          <div class="backup-pending-text">
+            <div class="backup-pending-title" data-i18n="restorePendingTitle">استعادة مُجدولة بانتظار إعادة التشغيل</div>
+            <div data-i18n="restorePendingNote">أعد تشغيل البرنامج لإتمام الاستعادة — ستُستبدل كل البيانات الحالية ببيانات النسخة المستوردة، وتبقى البيانات الحالية محفوظة كنسخة أمان.</div>
+          </div>
+          <button id="backup-cancel-restore" class="btn btn-ghost btn-sm" type="button" data-i18n="cancelRestore">إلغاء الاستعادة</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" data-i18n="backups">النسخ الاحتياطي</h3>
+            <button id="backup-refresh" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <p class="card-note" data-i18n="backupsNote">نسخة محلية تلقائية كل ليلة 23:30 داخل مجلد البرنامج (تُحفظ آخر 14 نسخة). التصدير المشفّر بكلمة سرّك هو ما يخرج من العيادة — احفظ كلمة السر: فقدانها يعني فقدان النسخة نهائياً.</p>
+
+          <div class="cards-grid">
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="backupCount">عدد النسخ المحلية</div>
+              <div id="bk-stat-count" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="backupLast">آخر نسخة</div>
+              <div id="bk-stat-last" class="stat-value">—</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label" data-i18n="backupTotalSize">مجموع الحجم</div>
+              <div id="bk-stat-size" class="stat-value">—</div>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button id="backup-now-btn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span data-i18n="backupNow">نسخ احتياطي الآن</span>
+            </button>
+            <button id="backup-export-btn" class="btn btn-ghost" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              <span data-i18n="backupExport">تصدير مشفّر</span>
+            </button>
+            <button id="backup-import-btn" class="btn btn-ghost" type="button">
+              <svg viewBox="0 0 24 24" class="icon"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+              <span data-i18n="backupImport">استيراد / استعادة</span>
+            </button>
+            <span id="backup-msg" class="attach-msg"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th data-i18n="time">التاريخ</th>
+                <th data-i18n="backupKind">النوع</th>
+                <th data-i18n="size">الحجم</th>
+                <th data-i18n="backupEncryption">التشفير</th>
+                <th data-i18n="backupFile">الملف</th>
+                <th data-i18n="actions">إجراءات</th>
+              </tr></thead>
+              <tbody id="backups-body"></tbody>
+            </table>
+          </div>
+          <p id="backups-empty" class="card-note hidden" data-i18n="noBackups">لا نسخ بعد.</p>
+        </div>
+      </section>
+
+      <!-- Modules -->
+      <section id="view-modules" class="view hidden">
+        <div class="card">
+          <h3 class="card-title" data-i18n="modules">الوحدات</h3>
+          <p class="card-note" data-i18n="modulesNote">أعلام الترخيص مرآة محلية لمصدر الحقيقة DeveloperCenter.</p>
+          <div id="modules-list" class="module-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===== Delay notice modal (Phase 3 C3) ===== -->
+<div id="delay-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="delayNotify">إشعار تأخير</h3>
+      <button id="delay-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="delay-form">
+      <label class="field">
+        <span data-i18n="delayMinutes">التأخير (دقائق)</span>
+        <input id="delay-minutes" class="input" type="number" min="5" max="240" step="5" value="30" dir="ltr" required>
+      </label>
+      <p id="delay-result" class="card-note hidden"></p>
+      <p id="delay-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="delaySend">إرسال الإشعار</button>
+        <button id="delay-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Create user modal ===== -->
+<div id="user-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="addUser">إضافة مستخدم</h3>
+      <button id="user-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="user-form">
+      <label class="field">
+        <span data-i18n="fullName">الاسم الكامل</span>
+        <input id="user-fullname" class="input" type="text" required>
+      </label>
+      <label class="field">
+        <span data-i18n="username">اسم المستخدم</span>
+        <input id="user-username" class="input" type="text" required dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="password">كلمة المرور</span>
+        <input id="user-password" class="input" type="password" required minlength="8" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="role">الدور</span>
+        <select id="user-role" class="input">
+          <option value="DOCTOR" data-i18n="roleDoctor">طبيب</option>
+          <option value="RECEPTION" data-i18n="roleReception">استقبال</option>
+          <option value="ASSISTANT" data-i18n="roleAssistant">مساعد</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="language">اللغة</span>
+        <select id="user-language" class="input">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+      <p id="user-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+        <button id="user-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Patient modal (create / edit) ===== -->
+<div id="patient-modal" class="modal-overlay hidden">
+  <div class="modal modal-lg card">
+    <div class="modal-head">
+      <h3 class="card-title" id="patient-modal-title" data-i18n="newPatient">مريض جديد</h3>
+      <button id="patient-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="patient-form">
+      <div class="form-grid">
+        <label class="field">
+          <span data-i18n="lastName">اللقب</span>
+          <input id="pf-lastname" class="input" type="text" required maxlength="64">
+        </label>
+        <label class="field">
+          <span data-i18n="firstName">الاسم</span>
+          <input id="pf-firstname" class="input" type="text" required maxlength="64">
+        </label>
+        <label class="field">
+          <span data-i18n="birthDate">تاريخ الميلاد</span>
+          <input id="pf-birthdate" class="input" type="date" dir="ltr">
+        </label>
+        <label class="field">
+          <span data-i18n="sex">الجنس</span>
+          <select id="pf-sex" class="input">
+            <option value="M" data-i18n="male">ذكر</option>
+            <option value="F" data-i18n="female">أنثى</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="phone">الهاتف</span>
+          <input id="pf-phone" class="input" type="tel" required maxlength="32" dir="ltr">
+        </label>
+        <label class="field">
+          <span data-i18n="phone2">هاتف ثانٍ</span>
+          <input id="pf-phone2" class="input" type="tel" maxlength="32" dir="ltr">
+        </label>
+        <label class="field">
+          <span data-i18n="wilaya">الولاية</span>
+          <input id="pf-wilaya" class="input" type="text" maxlength="64">
+        </label>
+        <label class="field">
+          <span data-i18n="commune">البلدية</span>
+          <input id="pf-commune" class="input" type="text" maxlength="64">
+        </label>
+        <label class="field form-grid-full">
+          <span data-i18n="address">العنوان</span>
+          <input id="pf-address" class="input" type="text" maxlength="255">
+        </label>
+        <label class="field">
+          <span data-i18n="coverage">التغطية</span>
+          <select id="pf-coverage" class="input">
+            <option value="CNAS">CNAS</option>
+            <option value="CASNOS">CASNOS</option>
+            <option value="NONE" data-i18n="coverageNone">بدون تغطية</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="coverageNo">رقم التغطية</span>
+          <input id="pf-coverageno" class="input" type="text" maxlength="64" dir="ltr">
+        </label>
+        <label class="field">
+          <span data-i18n="bloodGroup">فصيلة الدم</span>
+          <input id="pf-bloodgroup" class="input" type="text" maxlength="8" dir="ltr">
+        </label>
+        <label class="field form-grid-full">
+          <span data-i18n="allergies">الحساسيات</span>
+          <textarea id="pf-allergies" class="input textarea" rows="2"></textarea>
+        </label>
+        <label class="field form-grid-full">
+          <span data-i18n="chronicNotes">سوابق وأمراض مزمنة</span>
+          <textarea id="pf-chronic" class="input textarea" rows="2"></textarea>
+        </label>
+        <label class="field form-grid-full" id="pf-secret-field">
+          <span data-i18n="secretNotes">ملاحظات سرية (الطبيب فقط)</span>
+          <textarea id="pf-secret" class="input textarea" rows="2"></textarea>
+        </label>
+      </div>
+      <p id="patient-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+        <button id="patient-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Book appointment modal ===== -->
+<div id="appt-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="bookAppointment">حجز موعد</h3>
+      <button id="appt-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="appt-form">
+      <label class="field">
+        <span data-i18n="patient">المريض</span>
+        <input id="appt-patient-search" class="input" type="text" data-i18n-placeholder="searchPatients" placeholder="بحث بالاسم، الهاتف أو رقم الملف…" autocomplete="off">
+        <div id="appt-picker" class="picker-results hidden"></div>
+        <div id="appt-patient-chosen" class="picker-chosen hidden"></div>
+      </label>
+      <label class="field">
+        <span data-i18n="visitDate">تاريخ الموعد</span>
+        <input id="appt-date" class="input" type="date" required dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="appointmentTime">وقت الموعد</span>
+        <input id="appt-time" class="input" type="time" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="reason">السبب</span>
+        <input id="appt-reason" class="input" type="text" maxlength="255">
+      </label>
+      <p id="appt-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+        <button id="appt-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Walk-in modal ===== -->
+<div id="walkin-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="walkIn">وصول بدون موعد</h3>
+      <button id="walkin-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="walkin-form">
+      <label class="field">
+        <span data-i18n="patient">المريض</span>
+        <input id="walkin-patient-search" class="input" type="text" data-i18n-placeholder="searchPatients" placeholder="بحث بالاسم، الهاتف أو رقم الملف…" autocomplete="off">
+        <div id="walkin-picker" class="picker-results hidden"></div>
+        <div id="walkin-patient-chosen" class="picker-chosen hidden"></div>
+      </label>
+      <label class="field">
+        <span data-i18n="reason">السبب</span>
+        <input id="walkin-reason" class="input" type="text" maxlength="255">
+      </label>
+      <p id="walkin-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="addToQueue">إضافة إلى الطابور</button>
+        <button id="walkin-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Drug modal (create / edit, Item 5) ===== -->
+<div id="drug-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" id="drug-modal-title" data-i18n="addDrug">إضافة دواء</h3>
+      <button id="drug-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="drug-form">
+      <label class="field">
+        <span>DCI</span>
+        <input id="dm-dci" class="input" type="text" required maxlength="128" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="brandName">الاسم التجاري</span>
+        <input id="dm-brand" class="input" type="text" required maxlength="128" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="drugForm">الشكل</span>
+        <input id="dm-form" class="input" type="text" required maxlength="64" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="drugDosage">التركيز</span>
+        <input id="dm-dosage" class="input" type="text" required maxlength="64" dir="ltr">
+      </label>
+      <label class="field">
+        <span data-i18n="defaultInstructions">تعليمات افتراضية</span>
+        <input id="dm-instructions" class="input" type="text" maxlength="512">
+      </label>
+      <label class="field check-field">
+        <input id="dm-active" type="checkbox" checked>
+        <span data-i18n="active">مفعّل</span>
+      </label>
+      <p id="drug-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="save">حفظ</button>
+        <button id="drug-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== New payment modal (Item 6) ===== -->
+<div id="pay-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="newPayment">دفع جديد</h3>
+      <button id="pay-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="pay-form">
+      <label class="field">
+        <span data-i18n="patient">المريض</span>
+        <input id="pay-patient-search" class="input" type="text" data-i18n-placeholder="searchPatients" placeholder="بحث بالاسم، الهاتف أو رقم الملف…" autocomplete="off">
+        <div id="pay-picker" class="picker-results hidden"></div>
+        <div id="pay-patient-chosen" class="picker-chosen hidden"></div>
+      </label>
+      <div id="pay-balance-line" class="balance-line hidden"></div>
+      <label class="field">
+        <span data-i18n="visitOptional">الزيارة (اختياري)</span>
+        <select id="pay-visit" class="input"></select>
+      </label>
+      <label class="field hidden" id="pay-stage-field">
+        <span data-i18n="treatmentStageOptional">مرحلة علاج (اختياري)</span>
+        <select id="pay-stage" class="input"></select>
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span data-i18n="amountDue">المستحق (دج)</span>
+          <input id="pay-due" class="input" type="number" min="0" step="1" required dir="ltr">
+        </label>
+        <label class="field">
+          <span data-i18n="amountPaid">المقبوض (دج)</span>
+          <input id="pay-paid" class="input" type="number" min="0" step="1" required dir="ltr">
+        </label>
+      </div>
+      <label class="field check-field">
+        <input id="pay-free" type="checkbox">
+        <span data-i18n="freeControle">متابعة مجانية (بدون رسم)</span>
+      </label>
+      <div id="pay-after-line" class="balance-line hidden"></div>
+      <p id="pay-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="issueReceipt">إصدار الوصل</button>
+        <button id="pay-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Re-prescribe modal (Item 5): pick the target consultation ===== -->
+<div id="rxdup-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="represcribe">إعادة وصف</h3>
+      <button id="rxdup-modal-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="rxdup-form">
+      <label class="field">
+        <span data-i18n="targetConsultation">الفحص الهدف (اليوم)</span>
+        <select id="rxdup-target" class="input"></select>
+      </label>
+      <p id="rxdup-hint" class="card-note hidden" data-i18n="noTargetConsultation">لا يوجد فحص مفتوح اليوم لهذا المريض — ابدأ فحصاً من قاعة الانتظار أولاً.</p>
+      <p id="rxdup-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button id="rxdup-confirm" class="btn btn-primary" type="submit" data-i18n="represcribe">إعادة وصف</button>
+        <button id="rxdup-modal-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Encrypted export modal (Item 8) ===== -->
+<div id="backup-export-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="backupExport">تصدير مشفّر</h3>
+      <button id="backup-export-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="backup-export-form">
+      <p class="card-note" data-i18n="exportWarn">تُشفَّر النسخة بـ AES-256 بكلمة السر التي تختارها. لا تُحفظ أي نسخة على الخادم، ولا توجد طريقة لاسترجاع النسخة إن نسيت كلمة السر.</p>
+      <label class="field">
+        <span data-i18n="exportPassword">كلمة سر النسخة (8 أحرف على الأقل)</span>
+        <input id="bk-export-password" class="input" type="password" required minlength="8" dir="ltr" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span data-i18n="exportPasswordConfirm">تأكيد كلمة السر</span>
+        <input id="bk-export-password2" class="input" type="password" required minlength="8" dir="ltr" autocomplete="new-password">
+      </label>
+      <p id="backup-export-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit" data-i18n="backupExport">تصدير مشفّر</button>
+        <button id="backup-export-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Import / restore modal (Item 8) ===== -->
+<div id="backup-import-modal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="modal-head">
+      <h3 class="card-title" data-i18n="backupImport">استيراد / استعادة</h3>
+      <button id="backup-import-close" class="btn btn-ghost btn-sm" type="button">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <form id="backup-import-form">
+      <div class="backup-danger">
+        <svg viewBox="0 0 24 24" class="icon"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+        <span data-i18n="importWarn">تحذير: الاستعادة تستبدل كل البيانات الحالية ببيانات النسخة المستوردة بعد إعادة تشغيل البرنامج. البيانات الحالية تبقى محفوظة كنسخة أمان داخل مجلد البرنامج.</span>
+      </div>
+      <label class="field">
+        <span data-i18n="importFile">ملف النسخة المشفّرة (.clinicbak)</span>
+        <input id="bk-import-file" class="input" type="file" accept=".clinicbak" required>
+      </label>
+      <label class="field">
+        <span data-i18n="exportPassword">كلمة سر النسخة (8 أحرف على الأقل)</span>
+        <input id="bk-import-password" class="input" type="password" required minlength="8" dir="ltr" autocomplete="current-password">
+      </label>
+      <label class="check-field field">
+        <input id="bk-import-confirm" type="checkbox">
+        <span data-i18n="importConfirm">أفهم أن الاستعادة ستستبدل البيانات الحالية بعد إعادة التشغيل</span>
+      </label>
+      <p id="backup-import-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button id="bk-import-submit" class="btn btn-primary" type="submit" disabled data-i18n="importStage">تحضير الاستعادة</button>
+        <button id="backup-import-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

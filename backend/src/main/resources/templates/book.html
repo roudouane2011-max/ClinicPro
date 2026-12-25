@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز موعد — Réservation</title>
+<style>
+  @font-face { font-family: 'Almarai'; src: url('/fonts/Almarai-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'Almarai'; src: url('/fonts/Almarai-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'Almarai'; src: url('/fonts/Almarai-ExtraBold.ttf') format('truetype'); font-weight: 800; }
+  :root {
+    --bg: #F6F8FC; --card: #FFFFFF; --border: #E2E8F0; --primary: #1D4ED8;
+    --primary-dark: #1E40AF; --accent: #B45309; --success: #059669; --danger: #DC2626;
+    --text: #0F172A; --muted: #64748B;
+    --shadow-card: 0 1px 3px rgba(15,23,42,.03), 0 4px 14px -2px rgba(15,23,42,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: 'Almarai', system-ui, sans-serif; line-height: 1.625; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  .lang-row { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .lang-btn { background: var(--card); border: 1px solid var(--border); color: var(--primary);
+              border-radius: 9999px; padding: 6px 18px; font-family: inherit; font-size: 14px;
+              font-weight: 700; cursor: pointer; min-height: 36px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+          box-shadow: var(--shadow-card); padding: 24px; margin-bottom: 16px; }
+  .clinic-head { text-align: center; }
+  .clinic-logo { max-width: 96px; max-height: 96px; border-radius: 14px; margin-bottom: 8px; }
+  .clinic-name { font-size: 24px; font-weight: 800; margin: 4px 0; }
+  .doctor-line { font-size: 16px; font-weight: 700; color: var(--primary-dark); margin: 2px 0; }
+  .specialty { color: var(--accent); font-weight: 700; font-size: 14px; }
+  .clinic-meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .clinic-meta div { margin: 2px 0; }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 16px; }
+  .field { display: block; margin-bottom: 14px; }
+  .field span { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .field .optional { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border);
+           border-radius: 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: var(--text); }
+  .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.2); }
+  textarea.input { min-height: 72px; resize: vertical; }
+  .btn-primary { width: 100%; min-height: 44px; border: none; border-radius: 10px; cursor: pointer;
+                 background: var(--primary); color: #FFFFFF; font-family: inherit;
+                 font-size: 16px; font-weight: 700; padding: 10px 14px; }
+  .btn-primary:disabled { opacity: .6; cursor: wait; }
+  .btn-ghost { width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid var(--border);
+               border-radius: 10px; cursor: pointer; background: var(--card); color: var(--primary);
+               font-family: inherit; font-size: 15px; font-weight: 700; padding: 10px 14px; }
+  .error { background: #FEF2F2; border: 1px solid #FECACA; color: var(--danger);
+           border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+  .hidden { display: none !important; }
+  .trap { position: absolute; left: -9999px; top: -9999px; height: 0; width: 0; opacity: 0; }
+  .success-icon { width: 56px; height: 56px; border-radius: 9999px; margin: 0 auto 12px;
+                  background: #ECFDF5; color: var(--success); font-size: 30px; font-weight: 800;
+                  display: flex; align-items: center; justify-content: center; }
+  .success-box { text-align: center; }
+  .ref-code { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin: 8px 0; }
+  .success-meta { font-size: 15px; margin: 4px 0; }
+  .success-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-row">
+    <button type="button" class="lang-btn" id="lang-toggle">Français</button>
+  </div>
+
+  <div class="card clinic-head">
+    <img id="clinic-logo" class="clinic-logo hidden" alt="">
+    <div class="clinic-name" id="clinic-name"></div>
+    <div class="doctor-line" id="doctor-name"></div>
+    <div class="specialty" id="specialty"></div>
+    <div class="clinic-meta">
+      <div id="address"></div>
+      <div id="phone" class="ltr"></div>
+      <div id="hours"></div>
+    </div>
+  </div>
+
+  <div class="card" id="form-card">
+    <h2 data-i18n="bookTitle">احجز موعدك</h2>
+    <div class="error hidden" id="form-error"></div>
+    <form id="book-form" novalidate>
+      <label class="field">
+        <span data-i18n="fullName">الاسم الكامل</span>
+        <input class="input" id="f-name" type="text" autocomplete="name" maxlength="130">
+      </label>
+      <label class="field">
+        <span data-i18n="phone">رقم الهاتف</span>
+        <input class="input ltr" id="f-phone" type="tel" autocomplete="tel" placeholder="05 / 06 / 07 …">
+      </label>
+      <label class="field">
+        <span><span data-i18n="birthDate">تاريخ الميلاد</span> <span class="optional" data-i18n="optional">(اختياري)</span></span>
+        <input class="input ltr" id="f-birth" type="date">
+      </label>
+      <label class="field">
+        <span data-i18n="date">يوم الموعد</span>
+        <select class="input" id="f-date"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="time">الوقت</span>
+        <input class="input ltr" id="f-time" type="time">
+      </label>
+      <label class="field">
+        <span><span data-i18n="reason">سبب الزيارة</span> <span class="optional" data-i18n="optional">(اختياري)</span></span>
+        <textarea class="input" id="f-reason" maxlength="255"></textarea>
+      </label>
+      <!-- Honeypot: invisible to humans, filled by bots. The server silently drops these. -->
+      <div class="trap" aria-hidden="true">
+        <label>Website <input type="text" id="f-website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button type="submit" class="btn-primary" id="submit-btn" data-i18n="submit">تأكيد الحجز</button>
+    </form>
+  </div>
+
+  <div class="card success-box hidden" id="success-card">
+    <div class="success-icon">✓</div>
+    <h2 data-i18n="successTitle">تم استلام حجزك</h2>
+    <div class="success-meta" data-i18n="successRef">رقم الحجز</div>
+    <div class="ref-code ltr" id="s-ref"></div>
+    <div class="success-meta"><span data-i18n="date">يوم الموعد</span>: <span id="s-date"></span></div>
+    <div class="success-meta"><span data-i18n="time">الوقت</span>: <span class="ltr" id="s-time"></span></div>
+    <div class="success-meta"><span data-i18n="clinicPhone">هاتف العيادة</span>: <span class="ltr" id="s-phone"></span></div>
+    <p class="success-note" data-i18n="successNote">قد تتصل بك العيادة لتأكيد الموعد. احتفظ برقم الحجز.</p>
+    <button type="button" class="btn-ghost" id="again-btn" data-i18n="bookAnother">حجز آخر</button>
+  </div>
+
+  <div class="footer">ClinicPro — EL GOLEA DEV</div>
+</div>
+
+<script>
+(function () {
+  var I18N = {
+    ar: {
+      bookTitle: 'احجز موعدك', fullName: 'الاسم الكامل', phone: 'رقم الهاتف',
+      birthDate: 'تاريخ الميلاد', optional: '(اختياري)', date: 'يوم الموعد', time: 'الوقت',
+      reason: 'سبب الزيارة', submit: 'تأكيد الحجز', sending: 'جارٍ الإرسال…',
+      successTitle: 'تم استلام حجزك', successRef: 'رقم الحجز', clinicPhone: 'هاتف العيادة',
+      successNote: 'قد تتصل بك العيادة لتأكيد الموعد. احتفظ برقم الحجز.',
+      bookAnother: 'حجز آخر',
+      errGeneric: 'حدث خطأ، أعد المحاولة من فضلك.',
+      errName: 'اكتب الاسم الكامل من فضلك.',
+      errPhone: 'رقم هاتف جزائري غير صحيح (يبدأ بـ 05 أو 06 أو 07).',
+      errDate: 'اختر يوماً داخل أجل الحجز (14 يوماً).',
+      errTime: 'اختر وقت الموعد من فضلك.',
+      errBirth: 'تاريخ ميلاد غير صحيح.',
+      errDaily: 'وصلت إلى حد الحجوزات لهذا اليوم. اتصل بالعيادة مباشرة.',
+      errRate: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.'
+    },
+    fr: {
+      bookTitle: 'Réservez votre rendez-vous', fullName: 'Nom complet', phone: 'Numéro de téléphone',
+      birthDate: 'Date de naissance', optional: '(optionnel)', date: 'Jour du rendez-vous', time: 'Heure',
+      reason: 'Motif de la visite', submit: 'Confirmer la réservation', sending: 'Envoi…',
+      successTitle: 'Votre réservation est reçue', successRef: 'Numéro de réservation', clinicPhone: 'Téléphone du cabinet',
+      successNote: 'Le cabinet peut vous appeler pour confirmer. Gardez votre numéro de réservation.',
+      bookAnother: 'Autre réservation',
+      errGeneric: 'Une erreur est survenue, veuillez réessayer.',
+      errName: 'Veuillez saisir le nom complet.',
+      errPhone: 'Numéro algérien invalide (commençant par 05, 06 ou 07).',
+      errDate: 'Choisissez un jour dans le délai de réservation (14 jours).',
+      errTime: 'Veuillez choisir l’heure du rendez-vous.',
+      errBirth: 'Date de naissance invalide.',
+      errDaily: 'Limite de réservations atteinte pour ce jour. Appelez le cabinet directement.',
+      errRate: 'Trop de tentatives. Patientez un moment puis réessayez.'
+    }
+  };
+  var ERRORS = {
+    INVALID_NAME: 'errName', INVALID_PHONE: 'errPhone', INVALID_DATE: 'errDate',
+    INVALID_TIME: 'errTime', INVALID_BIRTHDATE: 'errBirth', DAILY_LIMIT: 'errDaily',
+    RATE_LIMITED: 'errRate'
+  };
+  var lang = 'ar';
+  var slug = window.location.pathname.split('/').filter(Boolean).pop();
+  var clinicPhone = '';
+
+  function t(key) { return I18N[lang][key] || key; }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.getElementById('lang-toggle').textContent = lang === 'ar' ? 'Français' : 'العربية';
+    fillDays(window.__days || []);
+  }
+
+  function fillDays(days) {
+    var select = document.getElementById('f-date');
+    var previous = select.value;
+    select.innerHTML = '';
+    var fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ' : 'fr-FR',
+      { weekday: 'long', day: 'numeric', month: 'long' });
+    days.forEach(function (d) {
+      var opt = document.createElement('option');
+      opt.value = d.date;
+      var parsed = new Date(d.date + 'T00:00:00');
+      opt.textContent = fmt.format(parsed) + ' — ' + d.date;
+      select.appendChild(opt);
+    });
+    if (previous) select.value = previous;
+  }
+
+  document.getElementById('lang-toggle').addEventListener('click', function () {
+    lang = lang === 'ar' ? 'fr' : 'ar';
+    applyLang();
+  });
+
+  function showError(message) {
+    var box = document.getElementById('form-error');
+    box.textContent = message;
+    box.classList.remove('hidden');
+  }
+  function hideError() {
+    document.getElementById('form-error').classList.add('hidden');
+  }
+
+  fetch('/api/public/' + encodeURIComponent(slug) + '/info')
+    .then(function (r) { if (!r.ok) throw new Error('info'); return r.json(); })
+    .then(function (info) {
+      document.getElementById('clinic-name').textContent = info.clinicName || '';
+      document.getElementById('doctor-name').textContent = info.doctorName || '';
+      document.getElementById('specialty').textContent = info.specialty || '';
+      document.getElementById('address').textContent = info.address || '';
+      document.getElementById('phone').textContent = info.phone || '';
+      document.getElementById('hours').textContent = info.hours || '';
+      clinicPhone = info.phone || '';
+      if (info.hasLogo) {
+        var img = document.getElementById('clinic-logo');
+        img.src = '/api/public/' + encodeURIComponent(slug) + '/logo';
+        img.classList.remove('hidden');
+      }
+      if (info.clinicName) document.title = info.clinicName;
+      window.__days = info.days || [];
+      applyLang();
+    })
+    .catch(function () { /* a dead link simply leaves an empty shell; booking will 404 too */ });
+
+  document.getElementById('book-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideError();
+    var btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = t('sending');
+    var payload = {
+      fullName: document.getElementById('f-name').value,
+      phone: document.getElementById('f-phone').value,
+      birthDate: document.getElementById('f-birth').value || null,
+      date: document.getElementById('f-date').value,
+      time: document.getElementById('f-time').value,
+      reason: document.getElementById('f-reason').value || null,
+      website: document.getElementById('f-website').value
+    };
+    fetch('/api/public/' + encodeURIComponent(slug) + '/book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+    }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = t('submit');
+      if (!res.ok) {
+        var key = ERRORS[res.body && res.body.error] || 'errGeneric';
+        showError(t(key));
+        return;
+      }
+      document.getElementById('s-ref').textContent = res.body.bookingRef;
+      document.getElementById('s-date').textContent = res.body.date;
+      document.getElementById('s-time').textContent = res.body.time;
+      document.getElementById('s-phone').textContent = clinicPhone;
+      document.getElementById('form-card').classList.add('hidden');
+      document.getElementById('success-card').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = t('submit');
+      showError(t('errGeneric'));
+    });
+  });
+
+  document.getElementById('again-btn').addEventListener('click', function () {
+    document.getElementById('success-card').classList.add('hidden');
+    document.getElementById('form-card').classList.remove('hidden');
+    document.getElementById('book-form').reset();
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

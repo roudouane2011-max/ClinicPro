@@ -1,0 +1,53 @@
+server:
+  port: 8096
+
+spring:
+  application:
+    name: clinicpro
+  datasource:
+    # SQLite file lives next to the app (working dir /data). Override with CLINICPRO_DB_PATH.
+    url: jdbc:sqlite:${CLINICPRO_DB_PATH:./data/clinicpro.db}
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+    open-in-view: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      # Spring's ceiling is generous so the app's own 10 MB rule (Item 4
+      # attachments) is what rejects oversize files with a clean 400.
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+clinicpro:
+  # Data root: the SQLite file (datasource above) and attachments/ live under
+  # it, so data/ is the single root for cleanup and backup. Override with
+  # CLINICPRO_DATA_DIR.
+  data-dir: ${CLINICPRO_DATA_DIR:./data}
+  wa:
+    # Meta WhatsApp Cloud API base (Phase 3, Item C2). An app property — not
+    # a clinic setting — so tests can point it at a local stub; production
+    # never changes it.
+    api-base: ${CLINICPRO_WA_API_BASE:https://graph.facebook.com/v21.0}
+  jwt:
+    # Signing-secret resolution (v1.3.2): NO default ships with the app.
+    # The CLINICPRO_JWT_SECRET env var wins when set (hosted deployments);
+    # otherwise JwtSecretResolver generates a per-installation secret on
+    # first boot and keeps it in the data-dir file "jwt-secret".
+    secret: ${CLINICPRO_JWT_SECRET:}
+    expiration-ms: 43200000
